@@ -133,10 +133,33 @@ MavlinkReceiver::acknowledge(uint8_t sysid, uint8_t compid, uint16_t command, ui
 	_cmd_ack_pub.publish(command_ack);
 }
 
+#if defined(MAVLINK_MSG_ID_UBICODERS_PRIME_REQUEST)
+void
+MavlinkReceiver::handle_message_ubicoders_prime_request(mavlink_message_t *msg)
+{
+	// ubicoders lab: hand the number from the companion to the ubicoders_prime app through uORB
+	mavlink_ubicoders_prime_request_t request;
+	mavlink_msg_ubicoders_prime_request_decode(msg, &request);
+
+	ubicoders_prime_request_s ubicoders_prime_request{};
+	ubicoders_prime_request.timestamp = hrt_absolute_time();
+	ubicoders_prime_request.number = request.number;
+
+	_ubicoders_prime_request_pub.publish(ubicoders_prime_request);
+}
+#endif // MAVLINK_MSG_ID_UBICODERS_PRIME_REQUEST
+
 void
 MavlinkReceiver::handle_message(mavlink_message_t *msg)
 {
 	switch (msg->msgid) {
+#if defined(MAVLINK_MSG_ID_UBICODERS_PRIME_REQUEST)
+
+	case MAVLINK_MSG_ID_UBICODERS_PRIME_REQUEST:
+		handle_message_ubicoders_prime_request(msg);
+		break;
+#endif // MAVLINK_MSG_ID_UBICODERS_PRIME_REQUEST
+
 	case MAVLINK_MSG_ID_COMMAND_LONG:
 		handle_message_command_long(msg);
 		break;

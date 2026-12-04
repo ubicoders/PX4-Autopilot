@@ -222,6 +222,7 @@ set(msg_files
 	UavcanParameterRequest.msg
 	UavcanParameterValue.msg
 	UbicodersPrime.msg
+	UbicodersPrimeRequest.msg
 	UlogStream.msg
 	UlogStreamAck.msg
 	VehicleAcceleration.msg

@@ -14,8 +14,11 @@ UbicodersPrime::~UbicodersPrime()
 
 bool UbicodersPrime::init()
 {
-	// run Run() once per second
-	ScheduleOnInterval(1_s);
+	// run Run() every time a new ubicoders_prime_request is published
+	if (!_ubicoders_prime_request_sub.registerCallback()) {
+		PX4_ERR("callback registration failed");
+		return false;
+	}
 
 	return true;
 }
@@ -39,7 +42,7 @@ bool UbicodersPrime::is_prime(int32_t n)
 void UbicodersPrime::Run()
 {
 	if (should_exit()) {
-		ScheduleClear();
+		_ubicoders_prime_request_sub.unregisterCallback();
 		exit_and_cleanup();
 		return;
 	}
@@ -47,18 +50,17 @@ void UbicodersPrime::Run()
 	perf_begin(_loop_perf);
 	perf_count(_loop_interval_perf);
 
-	// next number: 1, 2, ... 1000, then start again at 1
-	_number++;
+	// a new request arrived: answer with the same number and whether it is prime
+	if (_ubicoders_prime_request_sub.updated()) {
+		ubicoders_prime_request_s request;
+		_ubicoders_prime_request_sub.copy(&request);
 
-	if (_number > 1000) {
-		_number = 1;
+		ubicoders_prime_s data{};
+		data.timestamp = hrt_absolute_time();
+		data.number = request.number;
+		data.is_prime = is_prime(request.number);
+		_ubicoders_prime_pub.publish(data);
 	}
-
-	ubicoders_prime_s data{};
-	data.timestamp = hrt_absolute_time();
-	data.number = _number;
-	data.is_prime = is_prime(_number);
-	_ubicoders_prime_pub.publish(data);
 
 	perf_end(_loop_perf);
 }
@@ -107,8 +109,8 @@ int UbicodersPrime::print_usage(const char *reason)
 	PRINT_MODULE_DESCRIPTION(
 		R"DESCR_STR(
 ### Description
-Ubicoders lab app. Counts 1 to 1000, one number per second, and publishes
-each number and whether it is prime on the ubicoders_prime topic.
+Ubicoders lab app. Waits for a number on the ubicoders_prime_request topic and
+publishes the same number and whether it is prime on the ubicoders_prime topic.
 )DESCR_STR");
 
 	PRINT_MODULE_USAGE_NAME("ubicoders_prime", "template");

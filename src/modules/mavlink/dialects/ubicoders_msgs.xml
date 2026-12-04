@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<mavlink>
+  <!--
+    Ubicoders lab dialect.
+
+    PX4's development.xml (which pulls in common, standard and minimal) plus the two
+    messages of the ubicoders prime lab. The file lives in the PX4 tree instead of the
+    mavlink submodule so it survives submodule updates; src/modules/mavlink/CMakeLists.txt
+    picks it up when a board sets CONFIG_MAVLINK_DIALECT="ubicoders_msgs".
+
+    Message IDs must not collide with anything in the included dialects (they currently
+    stop below 13000). 50100 and 50101 are unused.
+  -->
+  <include>../mavlink/message_definitions/v1.0/development.xml</include>
+  <version>3</version>
+  <dialect>0</dialect>
+  <messages>
+    <message id="50100" name="UBICODERS_PRIME_REQUEST">
+      <description>Ubicoders lab: a companion asks the autopilot whether a number is prime.</description>
+      <field type="int32_t" name="number">Number to test. Published on the ubicoders_prime_request uORB topic.</field>
+    </message>
+    <message id="50101" name="UBICODERS_PRIME_RESULT">
+      <description>Ubicoders lab: the autopilot's answer, sent when the ubicoders_prime uORB topic updates.</description>
+      <field type="int32_t" name="number">The number that was tested.</field>
+      <field type="uint8_t" name="is_prime">1 if the number is prime, 0 if not.</field>
+    </message>
+  </messages>
+</mavlink>
