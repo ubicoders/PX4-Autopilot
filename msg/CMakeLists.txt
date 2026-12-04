@@ -221,6 +221,7 @@ set(msg_files
 	TuneControl.msg
 	UavcanParameterRequest.msg
 	UavcanParameterValue.msg
+	UbicodersPrime.msg
 	UlogStream.msg
 	UlogStreamAck.msg
 	VehicleAcceleration.msg

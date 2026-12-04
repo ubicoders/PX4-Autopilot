@@ -1,0 +1,5 @@
+menuconfig MODULES_UBICODERS
+	bool "ubicoders"
+	default n
+	---help---
+		Enable the ubicoders lab app (shell command ubicoders_prime)
