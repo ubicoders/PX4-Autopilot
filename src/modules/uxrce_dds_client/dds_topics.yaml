@@ -108,8 +108,14 @@ publications:
     type: px4_msgs::msg::GimbalDeviceAttitudeStatus
     rate_limit: 20.
 
+  - topic: /fmu/out/ubicoders_prime
+    type: px4_msgs::msg::UbicodersPrime
+
 # Create uORB::Publication
 subscriptions:
+  - topic: /fmu/in/ubicoders_prime_request
+    type: px4_msgs::msg::UbicodersPrimeRequest
+
   - topic: /fmu/in/register_ext_component_request
     type: px4_msgs::msg::RegisterExtComponentRequest
 
